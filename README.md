@@ -1,41 +1,52 @@
-# Koopman-online-updated-MPC
+# Koopman MPC with Online Model Updates
 
-Code and data accompanying the paper **Learning Model Predictive Control of Nonlinear Systems with Time-varying Parameters Using Koopman Operator.**
+The examples use Koopman-based model predictive control (MPC) to track setpoints in nonlinear systems with time-varying parameters. After each control move, the controller updates the linear predictor and output map using recursive least squares while keeping the pretrained encoder fixed.
 
-## Code organization and quick start
+This repository contains the code for the paper *Learning model predictive control of nonlinear systems with time-varying parameters using Koopman operator*.
 
-The [`Launcher/`](./Launcher) directory contains the MATLAB examples:
+## Requirements
 
-| System | Folder |
-|---|---|
-| Duffing oscillator | [`Launcher/Duffing/`](./Launcher/Duffing) |
-| Van der Pol oscillator | [`Launcher/VDP/`](./Launcher/VDP) |
-| Cascaded tanks | [`Launcher/Tank/`](./Launcher/Tank) |
+The simulations run on the CPU and were tested on **64-bit Windows with Python 3.10.20**. The package versions are pinned in [requirements.txt](./requirements.txt).
 
-Open the corresponding example folder in MATLAB, set it as the current directory, and run the main script. Adjust the simulation parameters at the beginning of each script. Keep the supplied weights and supporting functions in their existing relative locations; the tanks example also uses `Encoder_Tank.m` and `rbf.m` in its folder.
+- NumPy 2.2.5 and SciPy 1.15.3 for numerical computation
+- PyTorch 2.9.0 for the learned models and Matplotlib 3.10.9 for plotting
+- CVXPY 1.7.5 and MOSEK 11.2.2 for the terminal weight design
 
-Dependencies:
+The default mode (`--terminal LMI`) computes the terminal weight online by solving a linear matrix inequality (LMI). It requires a **valid MOSEK license**.
 
-- MATLAB Optimization Toolbox
-- MOSEK
-- YALMIP
-- MATLAB Deep Learning Toolbox
+## Quick start
 
-## Original implementations and training
+In a terminal at the repository root, activate a Python 3.10 environment. Install the dependencies once, then run the five cases from Table 6 with the supplied model weights.
 
-The original implementation and training files are stored in the repository root:
+```bash
+python -m pip install -r requirements.txt
+python run.py
+```
 
-- `duffing.py` and `vanderpol.py` contain the original Python simulation and plotting workflows for the Duffing and Van der Pol examples.
-- `DeepLearning_KoopmanControl_Approach3.py` is the neural-network training script.
-- The `.pkl` files contain trained encoder and decoder parameters, $\theta_E$ and $\theta_D$.
-- The one-dimensional system example and its KMAE-trained lifting function are also stored in the repository root.
+To run a single case, use `python run.py --case V1`.
 
-MATLAB-compatible encoder weights for the three examples are supplied in the corresponding folders under `Launcher/`, as listed above. The cascaded tanks example is in [`Launcher/Tank/`](./Launcher/Tank).
+## Default configuration
 
-## Erratum
+[run.py](./run.py) runs the cases sequentially for 7,000 control steps in total. The plant parameters change after step 100 in each case. Select a system below to open its script for tuning or debugging.
 
-In Table 2 of the paper, the encoder architecture for the cascaded tanks example is listed as **2 -> 100 -> 100 -> 6**.
+- **[Duffing](./examples/Duffing/duffing_kmae_mpc.py)** (`D1`, `D2`) — 8 lifted states, a 10-step prediction horizon and 1,000 steps per case.
+- **[Van der Pol](./examples/VDP/vdp_kmae_mpc.py)** (`V1`, `V2`) — 8 lifted states, a 10-step prediction horizon and 1,000 steps per case.
+- **[Cascaded tanks](./examples/Tank/tank_kmae_mpc.py)** (`T1`) — 10 lifted states, a 20-step prediction horizon and 3,000 steps.
 
-The released encoder, [`Launcher/Tank/Encoder_Tank.m`](./Launcher/Tank/Encoder_Tank.m), loads `Weights/Tank_New.mat` and uses **2 -> 100 -> 100 -> 10**, producing a **10-dimensional lifted representation**. The encoder configuration in Table 2 should therefore read **2 -> 100 -> 100 -> 10** to match the released implementation.
+In [run.py](./run.py), `CASES` lists the targets and run lengths, and `MODELS` specifies the checkpoints, horizons and warmup settings. The [archive/](./archive) folder contains the code I uploaded previously.
 
-The implementation should include model warmup steps before solving the LMI for $P_k$, followed by a check of the solver result and a fallback mechanism in case of failure.
+## Results
+
+The implementation achieves accurate tracking in all five cases using the initial states and setpoints specified in Table 6.
+
+The terminal shows the output directory, the final absolute tracking error and the root mean square error (RMSE) over the last 100 steps for each case.
+
+Each run creates a new `runs/<timestamp>/` folder. Open `summary.csv` for the metrics or `<case>/tracking.png` for a tracking plot. The corresponding trajectory is in `<case>/trajectory.csv`.
+
+Compare the default run with [reference.csv](./examples/reference.csv). The additional `T6` row uses a six-dimensional tank model and is separate from the five default cases.
+
+## Errata
+
+A list of corrections to the paper is maintained in [`ERRATA.md`](./ERRATA.md). Sincere apologies for any confusion caused by these errors.
+
+The main theoretical conclusions continue to hold under the revised conditions specified therein.

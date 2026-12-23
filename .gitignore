@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.idea/
+.vscode/
+.pytest_cache/
+.DS_Store
+/runs/
+/examples/*/*_python_runs/
+/examples/comparison_runs/
+# Local experiments and release bundle
+/archive/reproduction/
+/KMAE_Python_Quickstart.zip
+/github_preview.html

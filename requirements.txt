@@ -1,0 +1,7 @@
+# Tested on Python 3.10, CPU. The LMI design requires a MOSEK license.
+numpy==2.2.5
+scipy==1.15.3
+torch==2.9.0
+matplotlib==3.10.9
+cvxpy==1.7.5
+Mosek==11.2.2

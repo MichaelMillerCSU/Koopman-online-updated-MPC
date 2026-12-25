@@ -99,7 +99,9 @@ $$
 \end{gathered}
 $$
 
-Omit the output term if unused and take any ratio with zero denominator as $+\infty$. By Schur complements, (43) is feasible at $k+1$ with
+Omit the output term if unused and take any ratio with zero denominator as $+\infty$. (With input constraints only, if $\rho(A_+)<1$ as in Assumption 7, setting $\tilde F^c=0$ in the Lyapunov equation above yields a feasible point of (43) for sufficiently large $\gamma^c$, whereas for $\rho(A_+)\ge1$ we use the bound above.)
+
+By Schur complements, (43) is feasible at $k+1$ with
 
 $$
 \tilde P_{k+1}^c=\widehat P,\quad Q_1^c=\widehat\gamma\,\widehat P^{-1},\quad

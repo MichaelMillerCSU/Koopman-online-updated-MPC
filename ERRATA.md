@@ -171,4 +171,15 @@ The archived Python scripts `duffing.py` and `vanderpol.py` penalize the inputs 
 - **Section 5.1.** In (44) use $c(0)=1$. At zero input the origin is a saddle in both regimes. The locally asymptotically stable equilibria are $(\pm1,0)$ before the switch and $(\pm2,0)$ afterwards.
 - **Section 5.2.** Use $\|\Psi(x_{N_p|k})-\Psi(x_r)\|_{\tilde P_k}^2$ with the lifted prediction from (33).
 - **Section 5.3.** Both tank variants estimate the lifted reference from the downstream setpoint and use the second row of $C(k)$ padded with a zero for projection. The sole aim of this experiment is to assess how well the downstream level tracks its setpoint when the input penalty applies only to $\Delta u_k=u_k-u_{k-1}$. Theorems 5 and 6 concern fixed $x_r$ and the penalty on $u_k-u_r$.
-- **Table 6.** Based on Fig. 6(b), the final absolute tracking error for MF-Adaptive KMPC should be approximately $0.10$.
+
+**RBF KMPC (Section 5.2, Fig. 6(a) and Table 6).** For $x_0=(-2,-2)$ and $y_r=1$, we corrected errors in the [original simulation code](https://github.com/MichaelMillerCSU/Koopman-online-updated-MPC/blob/6147fd5a79dd298e53a8e4cc51df10e992c44ed5/archive/vanderpol_RBF.py).
+
+We repeated the simulation with a reconstructed eight-dimensional thin-plate spline RBF model. We used (45) throughout, switched parameters after 100 steps and imposed $|u_k|\le6$. The absolute tracking error at $50$ s was **0.1383**, replacing the published value of **0.0566**.
+
+**Conventional MPC (Section 5.2, Figs. 6(a) and 6(b), Tables 3 and 6).** We corrected errors in the original simulation code and repeated both simulations. The $50$ s absolute tracking error for Fig. 6(a) is corrected from **0.0934** to **0.1177**. For Fig. 6(b), it remains **0.1177**.
+
+**Fig. 6(b).** From the archived trajectories, we obtained $50$ s absolute tracking errors of 0.006563 for Irregular-KMAE KMPC and 0.007414 for Irregular-KMAE-Adaptive KMPC (Table 3), and 0.099867 for MF-Adaptive KMPC (Table 6).
+
+**Comparison with the proposed method.** In both the original and corrected simulations, RBF KMPC in Fig. 6(a) and conventional MPC in Figs. 6(a) and 6(b) had larger absolute tracking errors at $50$ s than the proposed KMAE-Adaptive KMPC. The same holds for the mean absolute tracking error over the 1,000 samples from $0.05$ s to $50$ s. The original conclusion for these comparisons is unchanged.
+
+We sincerely apologize to our readers for these errors and for any confusion they may have caused.
